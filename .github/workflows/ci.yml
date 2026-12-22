@@ -46,7 +46,7 @@ jobs:
         pytest -v -n auto --offline-only ${{ (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13') && '--cov=pydap --cov-report=' || '' }}
 
     - name: Upload offline coverage data
-      if: always() && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+      if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13' }}
       uses: actions/upload-artifact@v7
       with:
         name: coverage-offline
@@ -82,7 +82,7 @@ jobs:
         pytest -v -n auto --network-only --cov=pydap --cov-report=
 
     - name: Upload network coverage data
-      if: always()
+      if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v7
       with:
         name: coverage-network
@@ -91,7 +91,7 @@ jobs:
   # One coverage report for offline + network tests (ubuntu-latest, Python 3.13).
   coverage:
     needs: [build, network]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     name: coverage
     steps:
