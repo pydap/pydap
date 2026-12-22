@@ -1,6 +1,7 @@
 pydap
 =====
 [![CI](https://github.com/pydap/pydap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pydap/pydap/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/github/pydap/pydap/graph/badge.svg)](https://codecov.io/github/pydap/pydap)
 [![Python](https://img.shields.io/pypi/pyversions/pydap.svg)](https://pypi.python.org/pypi/pydap/)
 [![PyPI](https://img.shields.io/pypi/v/pydap.svg?maxAge=2592000?style=plastic)](https://pypi.python.org/pypi/pydap/)
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/pydap)](https://pypistats.org/packages/pydap)
