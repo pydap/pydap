@@ -345,13 +345,24 @@ test_url = "http://test.opendap.org/opendap/data/nc/coads_climatology.nc"
 @pytest.mark.parametrize(
     "url, app, expect",
     [
-        ("dap2://test.opendap.org/opendap/data/nc/coads_climatology.nc", None, "dap2"),
-        ("dap4://test.opendap.org/opendap/data/nc/coads_climatology.nc", None, "dap4"),
-        (test_url, None, "warn"),
-        (
+        pytest.param(
+            "dap2://test.opendap.org/opendap/data/nc/coads_climatology.nc",
+            None,
+            "dap2",
+            marks=pytest.mark.network,
+        ),
+        pytest.param(
+            "dap4://test.opendap.org/opendap/data/nc/coads_climatology.nc",
+            None,
+            "dap4",
+            marks=pytest.mark.network,
+        ),
+        pytest.param(test_url, None, "warn", marks=pytest.mark.network),
+        pytest.param(
             test_url + "?dap4.ce=/TIME",
             None,
             "dap4",
+            marks=pytest.mark.network,
         ),
         ("a://test.opendap.org/opendap/data/nc/coads_climatology.nc", None, "error"),
         (" ", BaseHandler(SimpleGrid), "dap2"),
@@ -699,6 +710,7 @@ def test_decode_utf8_string_array(data, expected_string, expected_stop):
     assert stop == expected_stop
 
 
+@pytest.mark.network
 def test_dap_handler_string_array():
     """Tests that the DAPHandler can handle a string array."""
     url = "dap4://test.opendap.org/opendap/data/nc/bears.nc"
@@ -715,6 +727,7 @@ def test_dap_handler_string_array():
     np.testing.assert_equal(pyds["bears"][:].data, actual_data)
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("checksum", [True, False])
 def test_checksum(checksum):
     """Test that the checksum if applied correctly, when requests"""
@@ -771,6 +784,7 @@ def test_unpack_dap4_sequence():
     assert actual == expected
 
 
+@pytest.mark.network
 def test_unpack_dap4_sequence_single_column_returns_scalars():
     """Narrowing a Sequence to one column (e.g. ``seq["Depth"]``) passes a
     plain ``BaseType`` -- not a ``SequenceType`` -- to

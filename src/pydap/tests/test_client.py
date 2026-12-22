@@ -62,6 +62,7 @@ def remote_url():
     return "http://test.opendap.org/opendap/hyrax/data/"
 
 
+@pytest.mark.network
 def test_open_url_dap4(remote_url):
     base_url = remote_url + "nc/test.nc"
     data_original = open_url(base_url)
@@ -85,6 +86,7 @@ def test_open_url_dap4(remote_url):
     assert len(dataset.keys()) == len(Vars)
 
 
+@pytest.mark.network
 def test_open_url_dap4_shape():
     url = "http://test.opendap.org:8080/opendap/"
     filename = "netcdf/examples/200803061600_HFRadar_USEGC_6km_rtv_SIO.nc"
@@ -101,6 +103,7 @@ def test_open_url_batch_dap2_raises():
         open_url(url + filename, batch=True)
 
 
+@pytest.mark.network
 def test_open_url_seqCE(remote_url):
     seq_url = remote_url + "ff/gsodock.dat"
     data_original = open_url(seq_url)
@@ -127,6 +130,7 @@ def test_open_url_seqCE(remote_url):
     )
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "output_grid",
     [False, True],
@@ -678,10 +682,11 @@ def test_compute_base_url_prefix(urls, common_path):
     [
         [None, None],
         ["FileNotFound", None],
-        [
+        pytest.param(
             "http://test.opendap.org/opendap/data/nc/coads_climatology.nc.dmr",
             DatasetType,
-        ],
+            marks=pytest.mark.network,
+        ),
         [
             SimpleGroupdmr,
             DatasetType,
@@ -755,9 +760,7 @@ bbox1 = "bounding_box%5B%5D=-10%2C-5%2C10%2C5"
 bbox2 = "bounding_box%5B%5D=-11%2C-6%2C11%2C6"
 
 
-@pytest.mark.skipif(
-    os.getenv("LOCAL_DEV") != "1", reason="This test only runs on local development"
-)
+@pytest.mark.network
 @pytest.mark.parametrize(
     "param, expected",
     [
@@ -1059,9 +1062,7 @@ def test_get_cmr_urls_does_not_mutate_input():
     assert "options%5Bbounding_box%5D%5Bor%5D=true" in session.url
 
 
-@pytest.mark.skipif(
-    os.getenv("LOCAL_DEV") != "1", reason="This test only runs on local development"
-)
+@pytest.mark.network
 def test_get_cmr_urls_short_name_version_bbox():
     """BUG-001 (live CMR): short_name + version + bounding_box returns granules."""
     urls = get_cmr_urls(
@@ -1212,6 +1213,7 @@ def test_fetch_consolidated(url):
         assert isinstance(var.data, np.ndarray)
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("group", ["/", "/SimpleGroup"])
 def test_fetched_batched(cache_tmp_dir, group):
     url = "dap4://test.opendap.org/opendap/dap4/SimpleGroup.nc4.h5"
@@ -1241,6 +1243,7 @@ def test_fetched_batched(cache_tmp_dir, group):
     session.cache.clear()
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("dims", [True, False])
 @pytest.mark.parametrize("group", ["/", "/SimpleGroup"])
 def test_get_batch_data(cache_tmp_dir, dims, group):
@@ -1282,6 +1285,7 @@ def test_get_batch_data(cache_tmp_dir, dims, group):
     session.cache.clear()
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "url, group, var, skip_var, key, expected_ce, expected_shape",
     [
@@ -1379,6 +1383,7 @@ def test_get_batch_data_sliced_nondims(
     session.cache.clear()
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "var_batch, key_batch, var_name, var_key, expected_shape",
     [
@@ -1507,6 +1512,7 @@ def test_consolidate_non_matching_dims(cache_tmp_dir):
     cached_session.cache.clear()
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("dim_slices", [None, {"TIME": (0, 1)}])
 def test_to_netcdf(dim_slices):
     keep_variables = ["TIME", "COADSX", "COADSY", "SST"]
@@ -1520,6 +1526,7 @@ def test_to_netcdf(dim_slices):
         )
 
 
+@pytest.mark.network
 def test_to_netcdf_tds():
     """check that to_netcdf properly cathces the ParseError and deserializes
     non-hyrax dap responses
@@ -1535,6 +1542,7 @@ def test_to_netcdf_tds():
         assert pyds.dimensions["Z"] == 1000
 
 
+@pytest.mark.network
 def test_to_netcdf_phony_dim():
     """Test that to_netcdf works when there are unnamed dimensions in the dataset."""
     from pydap.handlers.netcdf_handler import NetCDFHandler
@@ -1551,6 +1559,7 @@ def test_to_netcdf_phony_dim():
         assert pyds.dimensions["dim0"] == 1000
 
 
+@pytest.mark.network
 def test_to_netcdf_phony_dim_across_groups():
     """Test that to_netcdf works when there are unnamed dimensions in the dataset."""
     from pydap.handlers.netcdf_handler import NetCDFHandler
@@ -1572,6 +1581,7 @@ def test_to_netcdf_phony_dim_across_groups():
         assert pyds["/data/air"].dims == ["/dim3", "/dim4", "/dim5"]
 
 
+@pytest.mark.network
 def test_to_netcdf_multiple():
     urls = [
         "http://test.opendap.org/opendap/hyrax/data/nc/coads_climatology.nc",
@@ -1623,6 +1633,7 @@ def test_to_netcdf_multiple_dim_slices_error(dim_slices):
         )
 
 
+@pytest.mark.network
 def test_to_netcdf_multiple_dim_slices():
     """test that when dims_slice is passed as a list of mappings, that these
     mappings of slices are properly applied as constraint expressions
@@ -1650,6 +1661,7 @@ def test_to_netcdf_multiple_dim_slices():
         assert pyds2.dimensions["TIME"] == 2
 
 
+@pytest.mark.network
 def test_to_netcdf_file_multiple_string_arrays():
     """Tests that pydap can deserialize a dap response with multiple string arrays
     in a dap response with multiple variables.
