@@ -79,6 +79,7 @@ filterwarnings = [
 markers = [
   "client: tests of the pydap client against in-process WSGI apps",
   "network: tests that need a live non-local server",
+  "offline: tests not marked network (added automatically by conftest.py; do not apply by hand)",
   "server: tests that start pydap's local development server",
   "virtualizarr: tests requiring Python >=3.12 and pydap[virtualizarr]"
 ]

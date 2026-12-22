@@ -147,6 +147,7 @@ def test_output_grid(output_grid, remote_url):
         assert isinstance(sst, BaseType)
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "session",
     [None, requests.session()],
@@ -374,6 +375,7 @@ def test_uint16(structure_app):
     assert dataset.types.ui16.dtype == np.dtype(">u2")
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "use_cache",
     [False, True],
@@ -467,6 +469,7 @@ def test_warning_nondap4urls_consolidate_metadata(cache_tmp_dir, urls):
     cached_session.cache.clear()
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "urls",
     [
@@ -515,6 +518,7 @@ def test_cached_consolidate_metadata_matching_dims(cache_tmp_dir, urls, safe_mod
     cached_session.cache.clear()
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "urls",
     [
@@ -562,6 +566,7 @@ def test_cached_consolidate_metadata_inconsistent_dims(cache_tmp_dir, urls, safe
 # @pytest.mark.skipif(
 #     os.getenv("LOCAL_DEV") != "1", reason="This test only runs on local development"
 # )
+@pytest.mark.network
 @pytest.mark.parametrize(
     "urls",
     [
@@ -702,6 +707,7 @@ def test_open_dmr(url, expected):
         assert pyds == expected
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "urls",
     [
@@ -1075,6 +1081,7 @@ def test_get_cmr_urls_short_name_version_bbox():
     assert len(urls) > 0
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("var", ["SST"])
 @pytest.mark.parametrize(
     "slice, expected",
@@ -1106,6 +1113,7 @@ def test_register_dim_slices(var, slice, expected):
     assert pyds._slices is None
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("var", ["/SimpleGroup/Salinity"])
 @pytest.mark.parametrize(
     "slice_, expected",
@@ -1192,6 +1200,10 @@ def test_recover_missing_url(queries, baseurl):
     assert miss_url == cached_dap
 
 
+# Marked network: with url-normalize >= 4 the recorded responses in
+# data/climatology_test.sqlite no longer match their cache keys, so the requests
+# go to the live server (BUG-007).
+@pytest.mark.network
 @pytest.mark.parametrize(
     "url",
     [
@@ -1487,6 +1499,7 @@ def test_consolidate_metadata_non_batch(cache_tmp_dir):
             assert r.from_cache
 
 
+@pytest.mark.network
 def test_consolidate_non_matching_dims(cache_tmp_dir):
     """Test that consolidate warns when dmrs have non matching dimensions"""
     urls = [
@@ -1594,6 +1607,7 @@ def test_to_netcdf_multiple():
         )
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "urls",
     [
@@ -1614,6 +1628,7 @@ def test_to_netcdf_multiple_dim_slice_no_keep_variable_error(urls):
             )
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "dim_slices",
     [[{"/TIME": (0, 1)}], [{"/TIME": (0, 1)}, {"/TIME": (0, 1)}, {"/TIME": (0, 1)}]],

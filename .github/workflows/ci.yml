@@ -12,6 +12,7 @@ defaults:
     shell: bash -l {0}
 
 jobs:
+  # Required gate: every test not marked `network`, with non-local sockets blocked.
   build:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -35,8 +36,82 @@ jobs:
     - name: Install pydap and dependencies for testing
       run: |
         python -m pip install -e ."[server,virtualizarr]"
+        python -m pip install pytest-socket
 
-    - name: Run tests with pytest
-      # Coverage in one cell only: ubuntu-latest, Python 3.13.
+    - name: Run offline tests with pytest
+      # Coverage in one cell only: ubuntu-latest, Python 3.13. Its data is combined
+      # with the network job's in the `coverage` job below.
+      env:
+        COVERAGE_FILE: coverage-offline
       run: |
-        pytest -v ${{ (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13') && '--cov=pydap --cov-report=term-missing:skip-covered' || '' }}
+        pytest -v -n auto --offline-only ${{ (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13') && '--cov=pydap --cov-report=' || '' }}
+
+    - name: Upload offline coverage data
+      if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: coverage-offline
+        path: coverage-offline
+
+  # Tests that need live servers (test.opendap.org, thredds-test, CMR). Reports
+  # only: a failure here (e.g. a server outage) does not fail the workflow.
+  network:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    name: network tests (ubuntu-latest Python 3.13)
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install Conda environment with Micromamba
+      uses: mamba-org/setup-micromamba@v3
+      with:
+        environment-file: ci/environment.yml
+        environment-name: pydap_tests
+        create-args: >-
+          python=3.13
+          conda
+        cache-environment: true
+
+    - name: Install pydap and dependencies for testing
+      run: |
+        python -m pip install -e ."[server,virtualizarr]"
+
+    - name: Run network tests with pytest
+      env:
+        COVERAGE_FILE: coverage-network
+      run: |
+        pytest -v -n auto --network-only --cov=pydap --cov-report=
+
+    - name: Upload network coverage data
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: coverage-network
+        path: coverage-network
+
+  # One coverage report for offline + network tests (ubuntu-latest, Python 3.13).
+  coverage:
+    needs: [build, network]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    name: coverage
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+
+    - name: Download coverage data
+      uses: actions/download-artifact@v8
+      with:
+        pattern: coverage-*
+        merge-multiple: true
+
+    - name: Combine and report
+      run: |
+        python -m pip install coverage
+        coverage combine coverage-*
+        # _version.py is generated at install time; this job only checks out the
+        # source, so leave it out of the report.
+        coverage report --skip-covered --omit="*/_version.py"
