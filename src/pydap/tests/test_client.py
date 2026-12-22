@@ -1200,6 +1200,10 @@ def test_recover_missing_url(queries, baseurl):
     assert miss_url == cached_dap
 
 
+# Marked network: with url-normalize >= 4 the recorded responses in
+# data/climatology_test.sqlite no longer match their cache keys, so the requests
+# go to the live server (BUG-007).
+@pytest.mark.network
 @pytest.mark.parametrize(
     "url",
     [
