@@ -8,6 +8,8 @@ dependencies:
 - pip:
   - pytest>=9
   - pytest-cov
+  - pytest-socket
+  - pytest-xdist
   - pytest-attrib
   - requests-mock
   - flake8
