@@ -93,7 +93,7 @@ jobs:
     needs: [build, network]
     if: always()
     runs-on: ubuntu-latest
-    name: coverage (offline + network)
+    name: coverage
     steps:
     - uses: actions/checkout@v7
 
