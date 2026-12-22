@@ -37,5 +37,6 @@ jobs:
         python -m pip install -e ."[server,virtualizarr]"
 
     - name: Run tests with pytest
+      # Coverage in one cell only: ubuntu-latest, Python 3.13.
       run: |
-        pytest -v
+        pytest -v ${{ (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13') && '--cov=pydap --cov-report=term-missing:skip-covered' || '' }}
