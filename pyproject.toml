@@ -68,12 +68,21 @@ virtualizarr = ["virtualizarr>=2.6", "zarr>=3.1.1", "obstore", "obspec_utils>=0.
 [tool.isort]
 profile = "black"
 
-[tool.pytest.ini_options]
-addopts = "-v --cov"
+[tool.pytest]
+addopts = ["--doctest-modules"]
+doctest_optionflags = ["NORMALIZE_WHITESPACE", "IGNORE_EXCEPTION_DETAIL", "ALLOW_UNICODE", "ALLOW_BYTES"]
+filterwarnings = [
+  "ignore:.*:DeprecationWarning",
+  "ignore:.*:UserWarning",
+  "ignore:.*blockwise.*:UserWarning"
+]
 markers = [
+  "client: tests of the pydap client against in-process WSGI apps",
+  "server: tests that start pydap's local development server",
   "virtualizarr: tests requiring Python >=3.12 and pydap[virtualizarr]"
 ]
-testpaths = ["/src/pydap/tests"]
+minversion = "9.0"
+testpaths = ["src/pydap"]
 
 [tool.setuptools]
 package-dir = { "" = "src" }
