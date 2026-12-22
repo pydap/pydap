@@ -115,3 +115,11 @@ jobs:
         # _version.py is generated at install time; this job only checks out the
         # source, so leave it out of the report.
         coverage report --skip-covered --omit="*/_version.py"
+        coverage xml --omit="*/_version.py"
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v7
+      with:
+        files: coverage.xml
+        token: ${{ secrets.CODECOV_TOKEN }}
+        fail_ci_if_error: false
