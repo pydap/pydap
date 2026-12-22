@@ -755,6 +755,7 @@ def test_dmrpp_container_attributes():
     assert variables["data"]["attributes"]["long_name"] == "empty scalar data"
 
 
+@pytest.mark.network
 def test_compact_inline():
     dmrpp_file = (
         "http://test.opendap.org/opendap/data/dmrpp/" "compact_lowlevel.h5.dmrpp.file"
