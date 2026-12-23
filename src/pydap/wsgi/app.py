@@ -25,7 +25,13 @@ from datetime import datetime
 
 from docopt import docopt
 from gunicorn.app.wsgiapp import WSGIApplication
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader
+from jinja2 import (
+    ChoiceLoader,
+    Environment,
+    FileSystemLoader,
+    PackageLoader,
+    select_autoescape,
+)
 
 # from requests.utils import unquote
 from webob import Response
@@ -57,7 +63,10 @@ class DapServer(object):
 
         # set the rendering environment; this is also used by pydap responses
         # that need to render templates (like HTML, WMS, KML, etc.)
-        self.env = Environment(loader=ChoiceLoader(loaders))
+        self.env = Environment(
+            loader=ChoiceLoader(loaders),
+            autoescape=select_autoescape(["html", "xml"]),
+        )
         self.env.filters["datetimeformat"] = datetimeformat
         self.env.filters["datetimeformat_iso"] = datetimeformat_iso
         self.env.filters["unquote"] = unquote

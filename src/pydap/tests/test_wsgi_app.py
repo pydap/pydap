@@ -55,6 +55,13 @@ class TestDapServer(unittest.TestCase):
         with self.assertRaises(AppError):
             self.app.get("/../../../../../../../etc/passwd")
 
+    def test_index_escapes_path(self):
+        """Test that HTML in the URL shows up as text in the listing."""
+        res = self.app.get("/%3Cb%3E%2F..%2Fsubdir/")
+        self.assertEqual(res.status, "200 OK")
+        self.assertNotIn("<b>", res.text)
+        self.assertIn("&lt;b&gt;", res.text)
+
     def test_app_file(self):
         """Test that we can download a file."""
         res = self.app.get("/README.txt")
