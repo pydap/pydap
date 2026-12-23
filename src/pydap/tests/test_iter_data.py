@@ -288,3 +288,26 @@ def test_leaf_iter_returns_bare_values(leaf_object):
     """Iterating an ``IterData`` built around a childless template must hand
     back each stream element unchanged, not wrapped or collapsed to ``()``."""
     assert list(leaf_object) == [1.95, 1.89, 1.84]
+
+
+def test_dtype_empty_stream():
+    seq = SequenceType("sequence")
+    seq["byte"] = BaseType("byte")
+    seq["int"] = BaseType("int", dtype="i4")
+
+    empty = IterData([], seq)
+
+    assert empty.dtype.names == ("byte", "int")
+    assert empty.dtype["byte"] == np.dtype(float)
+    assert empty.dtype["int"] == np.dtype("i4")
+
+
+def test_dtype_empty_stream_child():
+    seq = SequenceType("sequence")
+    seq["byte"] = BaseType("byte")
+    seq["int"] = BaseType("int", dtype="i4")
+
+    empty = IterData([], seq)
+
+    assert empty["byte"].dtype == np.dtype(float)
+    assert empty["int"].dtype == np.dtype("i4")

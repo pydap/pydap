@@ -10,6 +10,7 @@ uses Numpy directly since it's faster.
 """
 
 import copy
+from itertools import chain
 
 import numpy as np
 
@@ -94,20 +95,24 @@ def _structuretype(var):
 def _sequencetype(var):
     # a flat array can be processed one record (or more?) at a time
     if all(isinstance(child, BaseType) for child in var.children()):
+        records = iter(var.iterdata())
+        try:
+            first_record = next(records)
+        except StopIteration:
+            # An empty sequence has no records to encode.
+            return
+
         DAP2_types = []
         position = 0
-        try:
-            for child in var.children():
-                if DAP2_response_dtypemap(child.dtype).char == "S":
-                    (DAP2_types.append(DAP2_ARRAY_LENGTH_NUMPY_TYPE))  # string length
-                    DAP2_types.append("|S{%s}" % position)  # string padded to 4n
-                    position += 1
-                else:
-                    # Convert any numpy dtypes to numpy dtypes compatible
-                    # with the DAP2 standard:
-                    DAP2_types.append(DAP2_response_dtypemap(child.dtype).str)
-        except StopIteration:
-            return
+        for child in var.children():
+            if DAP2_response_dtypemap(child.dtype).char == "S":
+                (DAP2_types.append(DAP2_ARRAY_LENGTH_NUMPY_TYPE))  # string length
+                DAP2_types.append("|S{%s}" % position)  # string padded to 4n
+                position += 1
+            else:
+                # Convert any numpy dtypes to numpy dtypes compatible
+                # with the DAP2 standard:
+                DAP2_types.append(DAP2_response_dtypemap(child.dtype).str)
         DAP2_dtype_str = ",".join(DAP2_types)
         strings = position > 0
 
@@ -115,7 +120,7 @@ def _sequencetype(var):
         # be inneficient if there are many strings of different length only
         cache = {}
 
-        for record in var.iterdata():
+        for record in chain((first_record,), records):
             yield START_OF_SEQUENCE
 
             if strings:
