@@ -5,7 +5,7 @@ The user can select a subset of the data and download in different formats.
 
 """
 
-from jinja2 import ChoiceLoader, Environment, PackageLoader
+from jinja2 import ChoiceLoader, Environment, PackageLoader, select_autoescape
 from requests.utils import unquote
 from webob import Response
 from webob.dec import wsgify
@@ -50,7 +50,10 @@ class HTMLResponse(BaseResponse):
                 [loader for loader in [env.loader] + self.loaders if loader]
             )
         else:
-            env = Environment(loader=ChoiceLoader(self.loaders))
+            env = Environment(
+                loader=ChoiceLoader(self.loaders),
+                autoescape=select_autoescape(["html", "xml"]),
+            )
 
         env.filters["unquote"] = unquote
         template = env.get_template("html.html")

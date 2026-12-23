@@ -124,6 +124,17 @@ class TestHTMLResponseGrid(unittest.TestCase):
         self.assertEqual(res.location, "http://localhost/.ascii?SimpleGrid[0][0]")
 
 
+class TestHTMLEscaping(unittest.TestCase):
+    """Test that text from the URL and the dataset is escaped."""
+
+    def test_path(self):
+        """Test that HTML in the URL shows up as text in the form."""
+        res = App(BaseHandler(VerySimpleSequence)).get("/%3Cb%3E/data.html")
+        self.assertEqual(res.status, "200 OK")
+        self.assertNotIn("<b>", res.text)
+        self.assertIn("&lt;b&gt;", res.text)
+
+
 class TestHTMLTemplate(unittest.TestCase):
     """Test that global environment is used if available.
 
