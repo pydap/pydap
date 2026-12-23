@@ -9,8 +9,10 @@ from numpy.lib import Arrayterator
 from webob.headers import ResponseHeaders
 from webtest import TestApp as App
 
-from pydap.handlers.lib import BaseHandler
+from pydap.handlers.lib import BaseHandler, IterData
 from pydap.lib import END_OF_SEQUENCE, START_OF_SEQUENCE, __version__
+from pydap.model import DatasetType
+from pydap.responses.dds import DDSResponse
 from pydap.responses.dods import DODSResponse, dods
 from pydap.tests.datasets import (
     NestedSequence,
@@ -450,4 +452,62 @@ Data:
             b"\x00\x00\x005" + START_OF_SEQUENCE + b"\x00\x00\x00="
             b"\x00\x00\x00>"
             b"\x00\x00\x00?" + END_OF_SEQUENCE + END_OF_SEQUENCE,
+        )
+
+
+class TestDODSResponseEmptySequence(unittest.TestCase):
+    """Test the DODS response with a sequence that has no records."""
+
+    def setUp(self):
+        dataset = DatasetType("EmptySequence")
+        dataset.createSequence("/sequence")
+        dataset.createVariable("/sequence.byte")
+        dataset.createVariable("/sequence.int")
+        dataset["/sequence"].data = IterData([], dataset["/sequence"])
+        self.dataset = dataset
+
+    def test_body(self):
+        """Test response body."""
+        output = b"".join(DODSResponse(self.dataset))
+        self.assertEqual(
+            output,
+            b"""Dataset {
+    Sequence {
+        Float64 byte;
+        Float64 int;
+    } sequence;
+} EmptySequence;
+Data:
+""",
+        )
+
+    def test_dds(self):
+        """Test the DDS response."""
+        output = b"".join(DDSResponse(self.dataset)).decode("ascii")
+        self.assertEqual(
+            output,
+            """Dataset {
+    Sequence {
+        Float64 byte;
+        Float64 int;
+    } sequence;
+} EmptySequence;
+""",
+        )
+
+    def test_declared_dtype(self):
+        """Test that a declared dtype is used for an empty sequence."""
+        dataset = DatasetType("EmptySequence")
+        dataset.createSequence("/sequence")
+        dataset.createVariable("/sequence.byte", dtype="i4")
+        dataset["/sequence"].data = IterData([], dataset["/sequence"])
+        output = b"".join(DDSResponse(dataset)).decode("ascii")
+        self.assertEqual(
+            output,
+            """Dataset {
+    Sequence {
+        Int32 byte;
+    } sequence;
+} EmptySequence;
+""",
         )

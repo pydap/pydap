@@ -312,7 +312,27 @@ class IterData(object):
             else:
                 return np.array(x).dtype
 
-        return array_dtype(next(iter(self)), self.template)
+        try:
+            first = next(iter(self))
+        except StopIteration:
+            return self._template_dtype(self.template)
+
+        return array_dtype(first, self.template)
+
+    def _template_dtype(self, template):
+        """Fallback dtype for an empty stream, inferred from ``template``."""
+        declared = getattr(template, "_dtype", None)
+        if declared is not None:
+            return np.dtype(declared)
+
+        if hasattr(template, "keys"):
+            children = list(template.children())
+            if children:
+                return np.dtype(
+                    [(child.name, self._template_dtype(child)) for child in children]
+                )
+
+        return np.dtype(float)
 
     def iterdata(self):
         """Included for code symmetry with Types"""

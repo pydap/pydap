@@ -489,7 +489,13 @@ class BaseType(DapType):
         dimensions, same name, and a view of the data.
 
         """
-        out = type(self)(self.name, self._data, self.dims[:], self.attributes.copy())
+        out = type(self)(
+            self.name,
+            self._data,
+            self.dims[:],
+            self.attributes.copy(),
+            dtype=self._dtype,
+        )
         out.id = self.id
         return out
 
