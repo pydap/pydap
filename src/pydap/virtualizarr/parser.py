@@ -849,8 +849,23 @@ class DMRPPParser:
             E.g. [{"id": "shuffle", "elementsize": 4}, {"id": "zlib", "level": 4}]
         """
         compression_type = self._get_attrib(chunks_tag, "compressionType")
+        endianness = self._get_attrib(chunks_tag, "byteOrder")
+
+        filters: list[dict] = []
+
+        if endianness is not None:
+            # First filter is a bytes codec to get the correct
+            # byte order
+            filters.append(
+                {
+                    "name": "bytes",
+                    "configuration": {
+                        "endian": "little" if endianness == "LE" else "big"
+                    },
+                }
+            )
+
         if compression_type is not None:
-            filters: list[dict] = []
             # shuffle deflate --> ["shuffle", "deflate"]
             compression_types = compression_type.split(" ")
             for c in compression_types:
@@ -876,8 +891,8 @@ class DMRPPParser:
                             },
                         }
                     )
-            return filters
-        return None
+
+        return filters if len(filters) else None
 
     def _parse_chunks(
         self, chunks_tag: ET.Element, chunks_shape: tuple[int, ...]

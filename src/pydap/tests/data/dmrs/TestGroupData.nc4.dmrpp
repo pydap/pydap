@@ -91,7 +91,7 @@
             <Map name="/time"/>
             <Map name="/SimpleGroup/Y"/>
             <Map name="/SimpleGroup/X"/>
-            <dmrpp:chunks fillValue="nan" byteOrder="LE">
+            <dmrpp:chunks fillValue="nan" byteOrder="BE">
                 <dmrpp:chunk offset="19162" nBytes="6400"/>
             </dmrpp:chunks>
         </Float32>
