@@ -577,6 +577,54 @@ def test_dmrpp_chunkmanifest_variable(file, var_path, expected):
     assert chunk_manifest == expected
 
 
+@pytest.mark.parametrize(
+    "file, var_path, expected",
+    [
+        (
+            DMRPPTest_file,
+            "/SimpleGroup/Temperature",
+            [{"name": "bytes", "configuration": {"endian": "little"}}],
+        ),
+        (
+            DMRPPTest_file,
+            "/SimpleGroup/Salinity",
+            [{"name": "bytes", "configuration": {"endian": "big"}}],
+        ),
+    ],
+)
+def test_dmrpp_endians(file, var_path, expected):
+    """Test that codecs correctly read the byteOrder tag."""
+    dmrpp_instance = DMRPPParser(root=ET.fromstring(open(file).read()))
+    var_tag = dmrpp_instance.find_node_fqn(var_path)
+    codecs = dmrpp_instance._parse_variable(var_tag)["codecs"]
+
+    assert codecs == expected
+
+
+@pytest.mark.parametrize(
+    "file, var_path, expected",
+    [
+        (
+            DMRPPTest_file2,
+            "/MODIS_Grid_16DAY_250m_500m_VI/XDim",
+            [
+                {"name": "bytes", "configuration": {"endian": "little"}},
+                {"name": "numcodecs.zlib", "configuration": {"level": 4}},
+            ],
+        )
+    ],
+)
+def test_dmrpp_codec_order(file, var_path, expected):
+    """Test that codec order is correct. The byte codec should always come before
+    a deflate/shuffle codec.
+    """
+    dmrpp_instance = DMRPPParser(root=ET.fromstring(open(file).read()))
+    var_tag = dmrpp_instance.find_node_fqn(var_path)
+    codecs = dmrpp_instance._parse_variable(var_tag)["codecs"]
+
+    assert codecs == expected
+
+
 def test_dmrpp_parser_variable_keys():
     """Test elements of parsed variable dictionary"""
     dmrpp_instance = DMRPPParser(root=ET.fromstring(open(DMRPPTest_file).read()))
