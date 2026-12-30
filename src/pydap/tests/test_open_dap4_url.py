@@ -8,12 +8,14 @@ from pydap.net import create_session
 base_url = "dap4://test.opendap.org"
 
 
+@pytest.mark.network
 def test_coads():
     url = base_url + "/opendap/hyrax/data/nc/coads_climatology.nc"
     pydap_ds = open_url(url)
     pydap_ds["COADSX"][10:12:1]
 
 
+@pytest.mark.network
 def test_groups():
     url = base_url + "/opendap/dmrpp_test_files/"
     pydap_ds = open_url(url + "ATL03_20181228015957_13810110_003_01.2var.h5.dmrpp")
@@ -28,6 +30,7 @@ def test_maps():
     print(data.array[:].data)
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("protocol", ["dap4", "dap2"])
 def test_dap4_slices(cache_tmp_dir, protocol):
     """Also tests dap2"""
@@ -49,6 +52,7 @@ def test_dap4_slices(cache_tmp_dir, protocol):
     session.cache.clear()
 
 
+@pytest.mark.network
 def test_dap4_unaligned_check_dims_tds():
     """ """
     url = (
@@ -89,6 +93,7 @@ def test_dap4_unaligned_check_dims():
     ]
 
 
+@pytest.mark.network
 def test_dap4_unaligned2_check_dims():
     """ """
     url = "dap4://test.opendap.org/opendap/dap4/unaligned_simple_datatree2.nc.h5"
@@ -124,6 +129,7 @@ def test_dap4_unaligned2_check_dims():
     ]
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "url",
     [
@@ -163,6 +169,7 @@ def test_batch_mode_downloads(cache_tmp_dir, url):
     session.cache.clear()
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "url,var, expected_value",
     [
@@ -183,6 +190,7 @@ def test_structs_and_sequences_warns(url, var, expected_value):
     np.testing.assert_array_equal(pyds[var][:].data, expected_value)
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "url, var, ContainerType, val",
     [
@@ -207,11 +215,13 @@ def test_structs_and_sequences_unflat(url, var, ContainerType, val):
         assert pyds[var][:].data == val
 
 
+@pytest.mark.network
 def test_sequence_warns():
     url = "dap4://test.opendap.org/opendap/data/ff/avhrr.dat"
     open_url(url, flat=False)
 
 
+@pytest.mark.network
 def tests_structure_unflatted_unescaped(capsys):
     """Test that repr remains escaped when data access is flatted (default)
     for structures, but that `DatasetType.variables()` returns unescaped names.
@@ -234,6 +244,7 @@ def tests_structure_unflatted_unescaped(capsys):
     assert out == expected
 
 
+@pytest.mark.network
 def test_sequence_dap4():
     url1 = "http://test.opendap.org/opendap/hyrax/data/ff/gsodock.dat"
     pyds = open_url(url1, session=create_session(), protocol="dap4")

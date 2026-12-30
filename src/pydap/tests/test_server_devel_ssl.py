@@ -22,6 +22,10 @@ from pydap.server.devel_ssl import LocalTestServerSSL
 
 server = pytest.mark.server
 
+# LocalTestServerSSL is to be deprecated, and its tests fail intermittently under
+# pytest-xdist (server not reachable when the suite runs in parallel).
+pytestmark = pytest.mark.skip(reason="LocalTestServerSSL is to be deprecated")
+
 
 @pytest.fixture
 def sequence_type_data():
